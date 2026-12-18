@@ -5,6 +5,7 @@ bonus_inverted_index.py
 
     전체 스캔 : 모든 문서와 코사인 유사도 계산            → O(N · V)   (dense 행렬 곱)
     역색인    : 쿼리 단어의 posting list만 훑으며 점수 누적 → O(Σ_{t∈q} df(t))
+                (NumPy 변형은 길이 N 점수 배열을 쓰므로 O(N + Σdf), 단 N 부분의 상수가 매우 작음)
 
 확인 내용
   1. 정확성: 두 방식의 상위 5개 결과(문서 ID, 점수)가 모든 쿼리에서 같은지
@@ -159,7 +160,7 @@ def main():
     Ns = [s["N"] for s in scaling]
     ax.plot(Ns, [s["t_full"] * 1e3 for s in scaling], "o-", label="전체 스캔 O(N·V)")
     ax.plot(Ns, [s["t_inv"] * 1e3 for s in scaling], "s-", label="역색인 (dict) O(Σdf)")
-    ax.plot(Ns, [s["t_inv_np"] * 1e3 for s in scaling], "^-", label="역색인 (NumPy) O(Σdf)")
+    ax.plot(Ns, [s["t_inv_np"] * 1e3 for s in scaling], "^-", label="역색인 (NumPy) O(N + Σdf)")
     ax.set_xlabel("문서 수 N")
     ax.set_yscale("log")                       # 두 방식의 차이가 수백 배라 로그 축 사용
     # 10^-2 같은 수학 기호 눈금 대신 0.01 형태로 표시 (한글 폰트에 수학 기호 글리프가 없음)
