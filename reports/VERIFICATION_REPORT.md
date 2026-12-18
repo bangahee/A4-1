@@ -61,4 +61,4 @@ python verify_tfidf.py      # 결과는 reports/tfidf_verification_log.txt 에 �
 
 ## 단위 테스트
 
-`tests/test_nlp.py`에서 데이터셋 없이 손으로 계산할 수 있는 3문서 예제로 TF·IDF·정규화 값을 직접 확인하고, 같은 예제에서 sklearn과도 비교합니다 (`python -m unittest discover tests -v`, 21개 테스트 통과).
+`tests/test_nlp.py`에서 데이터셋 없이 손으로 계산할 수 있는 3문서 예제로 TF·IDF·정규화 값을 직접 확인하고, 같은 예제에서 sklearn과도 비교합니다 (`python -m unittest discover tests -v`, 24개 테스트 통과).
