@@ -8,6 +8,8 @@
 | 문서 분류 + 전처리 비교 | `python classify.py` | `classification_log.txt`, `misclassified_log.txt` |
 | BoW 한계 재현 | `python bow_limits.py` | `bow_limits_log.txt` |
 | 개념 확인 (로그 IDF, 코사인 vs 유클리드, 다의어 "apple") | `python concepts.py` | `concepts_log.txt` |
+| 다른 데이터셋 적용 (카테고리 조합, CSV, 한국어) | `python portability.py` | `portability_log.txt` |
+| 100만 문서 규모 추정 | `python scale_estimate.py` | `scale_estimate_log.txt` |
 | (보너스 1) TF 변형 | `python bonus_tf_variants.py` | `bonus_tf_variants_log.txt` |
 | (보너스 2) BM25 | `python bonus_bm25.py` | `bonus_bm25_log.txt` |
 | (보너스 3) 역색인 | `python bonus_inverted_index.py` | `bonus_inverted_index_log.txt` |

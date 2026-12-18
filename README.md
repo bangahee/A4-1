@@ -56,6 +56,10 @@ python classify.py
 python bow_limits.py
 python concepts.py
 
+# 4-1. 다른 데이터셋 적용, 100만 건 규모 추정
+python portability.py
+python scale_estimate.py
+
 # 5. 보너스
 python bonus_tf_variants.py
 python bonus_bm25.py
@@ -63,7 +67,7 @@ python main.py --query "space shuttle launch" --method bm25
 python bonus_inverted_index.py
 ```
 
-노트북 CPU 기준 대략적인 실행 시간은 검색 1회 약 2초, 검증 약 3초, 분류 약 15초, TF 변형 약 10초, BM25 약 6초, 개념 확인 약 7초, 역색인 약 2분(타이밍을 여러 번 반복 측정)입니다.
+노트북 CPU 기준 대략적인 실행 시간은 검색 1회 약 2초, 검증 약 3초, 분류 약 15초, TF 변형 약 10초, BM25 약 6초, 개념 확인 약 7초, 이식성 약 9초, 규모 추정 약 5초, 역색인 약 2분(타이밍을 여러 번 반복 측정)입니다.
 
 ### 실행 예시 (안 A: CLI)
 
@@ -105,6 +109,8 @@ engine.explain("nasa moon mission", doc_id=1350)   # 코사인 계산 과정
 | `classify.py` | `reports/classification_log.txt`, `reports/misclassified_log.txt`, `figures/confusion_matrix.png` |
 | `bow_limits.py` | `reports/bow_limits_log.txt` |
 | `concepts.py` | `reports/concepts_log.txt` |
+| `portability.py` | `reports/portability_log.txt` |
+| `scale_estimate.py` | `reports/scale_estimate_log.txt` |
 | `bonus_tf_variants.py` | `reports/bonus_tf_variants_log.txt`, `figures/bonus_tf_variants.png` |
 | `bonus_bm25.py` | `reports/bonus_bm25_log.txt` |
 | `bonus_inverted_index.py` | `reports/bonus_inverted_index_log.txt`, `figures/bonus_inverted_index.png` |
@@ -134,14 +140,17 @@ A4-1/
 │   ├── bm25.py            # (보너스) BM25
 │   └── inverted_index.py  # (보너스) 역색인
 ├── data/
-│   ├── newsgroups.py      # 데이터 로드, 결측치 제거, 전처리
+│   ├── newsgroups.py      # 20 Newsgroups 로드, build_corpus(결측치 제거 + 전처리)
+│   ├── custom.py          # 다른 데이터셋: load_csv(), check_dataset()
 │   └── queries.py         # 검색 평가용 정답 쿼리 20개
-├── tests/test_nlp.py      # 단위 테스트 21개
+├── tests/test_nlp.py      # 단위 테스트 24개
 ├── main.py                # 검색 CLI (안 A) + search() 함수 (안 B)
 ├── verify_tfidf.py        # TF-IDF 검증
 ├── classify.py            # 분류 실험
 ├── bow_limits.py          # BoW 한계 재현
 ├── concepts.py            # 개념 확인: 로그 IDF, 코사인 vs 유클리드, 다의어 쿼리
+├── portability.py         # 다른 데이터셋(카테고리 조합, CSV, 한국어) 적용 실험
+├── scale_estimate.py      # 100만 문서 규모의 메모리·검색 시간 추정
 ├── bonus_tf_variants.py   # 보너스 1
 ├── bonus_bm25.py          # 보너스 2
 ├── bonus_inverted_index.py # 보너스 3
@@ -309,6 +318,48 @@ cos(q, d) = (q·d) / (||q|| × ||d||) = 0.4246 / (1.0000 × 1.0000) = 0.4246
 
 테스트 문서까지 넣고 IDF를 계산하면 테스트 문서의 단어 분포가 학습에 새어 들어가 성능이 실제보다 좋게 나옵니다.
 
+## 1.6 다른 데이터셋에 적용하기 (`data/custom.py`, `portability.py`)
+
+검색기와 분류 실험은 **"문서 문자열 리스트 + 정수 레이블"** 만 받으므로, 데이터를 이 형태로 바꾸면 코드를 고치지 않고 다른 데이터에 쓸 수 있습니다. 20 Newsgroups 전용 코드는 `data/newsgroups.py`의 `load_corpus()` 하나뿐이고, 결측치 제거와 전처리는 데이터셋과 무관한 `build_corpus()`가 맡습니다.
+
+```python
+from data.custom import load_csv, check_dataset
+from nlp.search import SearchEngine
+
+corpus = load_csv("my_reviews.csv", text_col="review", label_col="label")   # 빈 텍스트·빈 레이블 자동 제거
+for w in check_dataset(corpus):          # 데이터 조건 점검 (아래 표)
+    print(w)
+engine = SearchEngine(corpus.texts, tokens=corpus.tokens)
+engine.search("battery life", topk=5)
+```
+
+**데이터 조건과 바꿔야 하는 부분**
+
+| 조건 | 이 프로젝트의 기준 | 다른 데이터에서 확인할 것 / 바꿀 곳 |
+|---|---|---|
+| 형식 | 문서 1개 = 문자열 1개 + 레이블 1개 | CSV는 `load_csv(path, text_col, label_col)`, 그 밖에는 `build_corpus(texts, labels, label_names)` |
+| 결측치 | 빈 텍스트, 빈 레이블, 전처리 후 토큰 0개인 문서 제거 | `build_corpus()`가 자동 처리하고 개수를 `corpus.stats`에 기록 |
+| 규모 | 500개 이상 (미션 조건) | `check_dataset()`이 경고. dense 행렬 메모리는 문서 수 × 어휘 수에 비례 (3.4절) |
+| 카테고리 | 2개 이상, 클래스당 10개 이상 | 8:2 stratify 분할에서 테스트에 클래스마다 문서가 남아야 함. 불균형이 3배를 넘으면 정확도 대신 macro F1을 봄 |
+| 언어 | 영어 (공백 분할, `[a-z]`만 남김) | **`tokenizer`만 교체.** 한국어는 한글 범위를 남기고 형태소 분석기(KoNLPy Okt/Mecab)로 명사·어간 추출. `build_corpus(..., tokenizer=...)`, `SearchEngine(..., tokenizer=...)` |
+| 불용어 | 영어 기능어 + 뉴스그룹 말투 | 도메인마다 다시 정함 (예: 리뷰 데이터의 "제품", "구매") |
+| 어휘 필터 | `min_df=3` | 데이터가 작으면 1~2, 크면 더 크게 (메모리·잡음 조절) |
+| 분할 | 8:2, `stratify`, 시드 42 | 시간 순서가 있는 데이터(뉴스, 리뷰)는 무작위 대신 과거→미래로 나누는 것이 현실적 |
+
+**실제로 바꿔서 돌려 본 결과** (`python portability.py`, [`reports/portability_log.txt`](reports/portability_log.txt)). 모델·설정·시드는 모두 같고 데이터만 바꿨습니다.
+
+| 데이터 | 문서 | 어휘 | 정확도 | F1(macro) | 문서→문서 P@5 |
+|---|---|---|---|---|---|
+| 기본 (그래픽스·야구·우주·정치) | 3,607 | 10,167 | 0.9197 | 0.9198 | 0.8072 |
+| 다른 4개 주제 (자동차·의학·맥 하드웨어·종교) | 3,421 | 8,468 | 0.9051 | 0.9018 | 0.8018 |
+| 가까운 2개 주제 (PC 하드웨어 vs 맥 하드웨어) | 1,890 | 3,607 | 0.8624 | 0.8624 | 0.7344 |
+| 기본 데이터를 CSV로 저장 후 `load_csv()`로 다시 읽음 | 3,607 | — | 0.9197 | 0.9198 | — |
+
+* 주제가 뚜렷한 다른 조합에서도 비슷한 성능(정확도 0.905)이 나왔습니다.
+* 두 주제가 가까우면(둘 다 컴퓨터 하드웨어) 정확도가 0.862로 떨어집니다. "drive", "card", "memory" 같은 단어를 양쪽이 함께 쓰기 때문으로, BoW의 한계가 데이터에 따라 더 크게 드러나는 예입니다.
+* CSV 경로는 토큰과 레이블이 원래 Corpus와 완전히 같았고, 일부러 넣은 빈 텍스트 1행과 빈 레이블 1행이 제거되었습니다.
+* **언어가 다르면 tokenizer를 바꿔야 합니다.** 한국어 문장 6개를 영어 전처리에 넣으면 6개 모두 토큰이 0개가 되고, `check_dataset()`이 "전처리 후 빈 문서 100%" 경고를 냅니다. 한글을 남기고 공백으로만 자르면 "우주선이 / 우주선을 / 우주선은"이 서로 다른 토큰이 되어, 같은 주제인 두 문장의 코사인 유사도가 0입니다. 그래서 한국어에는 형태소 분석이 필요합니다.
+
 ---
 
 # 2. 검증 / 실험 결과
@@ -462,7 +513,44 @@ cos(q, d) = (q·d) / (||q|| × ||d||) = 0.4246 / (1.0000 × 1.0000) = 0.4246
 | **문맥 임베딩** (KoBERT, KLUE-RoBERTa 등) | 같은 "사과"라도 주변 단어에 따라 다른 벡터. 문서도 문맥 벡터로 표현하므로 "사과 맛있다"는 과일 문서와, "사과 주가"는 기업 문서와 가까워짐 | 계산 비용이 크고, 한 단어짜리 쿼리는 여전히 모호 → 되묻기와 함께 사용 |
 | 개인화·세션 문맥 | 직전에 아이폰을 검색했다면 애플 의미로 해석 | 개인정보 고려 필요 |
 
-## 3.4 후속 학습 방향
+## 3.4 100만 건으로 확장하면 — 병목과 대응
+
+현재 구현은 TF-IDF를 **dense 행렬**(문서 수 × 어휘 수, 모든 칸을 저장)로 만들고, 검색할 때 **모든 문서와 유사도를 계산**합니다. 3,607개에서는 문제가 없지만 100만 개에서는 그대로 쓸 수 없습니다. `python scale_estimate.py`로 이 데이터에서 **단위 비용을 측정**하고 100만 개로 외삽했습니다 ([`reports/scale_estimate_log.txt`](reports/scale_estimate_log.txt)). 100만 개를 실제로 돌린 값이 아니라 "측정한 단위 비용 × 규모"로 계산한 추정입니다.
+
+**측정한 단위 값 (3,607문서)**
+
+| 항목 | 측정값 |
+|---|---|
+| 문서당 0이 아닌 TF-IDF 원소 | 평균 55.0개 (행렬의 0.477%만 0이 아님) |
+| 어휘 증가 (Heaps 법칙 V = K·N^β) | min_df=1에서 β = 0.491 → 100만 문서 어휘 약 466,784개 (상한으로 사용) |
+| 전처리 속도 | 약 22,000 문서/초 (단일 프로세스) |
+
+**100만 문서 추정**
+
+| 항목 | 현재 (3,607개, 측정) | 100만 개 (추정) | 판단 |
+|---|---|---|---|
+| dense TF-IDF 행렬 메모리 | 317.8 MB | **약 3.4 TB** | ❌ 한 대의 메모리에 불가능 |
+| 희소 행렬(CSR) 메모리 | 2.3 MB | 약 637 MB | ✅ 0이 아닌 값과 열 번호만 저장 |
+| 쿼리당 검색: dense 전체 스캔 O(N·V) | 18.4 ms | **약 3.4분** | ❌ 실시간 불가 |
+| 쿼리당 검색: 희소 행렬 스캔 O(nnz) | 0.24 ms | 약 68 ms | △ 가능하지만 모든 문서를 훑음 |
+| 쿼리당 검색: 역색인 O(Σdf) | 0.05 ms | **약 14 ms** | ✅ 쿼리 단어가 나온 문서만 훑음 |
+| 색인용 전처리 | 0.16 s | 약 45 s | ✅ 한 번만 하는 작업, 병렬화 가능 |
+
+세 검색 방식은 정답 쿼리 20개 모두에서 상위 5개가 같았습니다. 방식만 다르고 결과는 같습니다.
+
+**병목별 대응**
+
+| 병목 | 원인 | 대응 |
+|---|---|---|
+| 메모리 | dense 행렬은 0인 칸(99.5%)까지 저장 | 희소 행렬(CSR) 또는 역색인으로 0이 아닌 값만 저장. 어휘를 `min_df`/`max_features`로 제한 |
+| 검색 시간 | 모든 문서와 유사도 계산 | 역색인(보너스 3)으로 쿼리 단어가 있는 문서만 계산. 상위 k개는 힙(heap)으로 선택 |
+| 아주 흔한 쿼리 단어 | df가 큰 단어는 posting list가 김 (예: "time"은 615개 → 100만 개에서는 약 17만 개로 추정) | posting list를 가중치 순으로 정렬해 앞부분만 보는 조기 종료(WAND 등), 불용어 처리 |
+| 색인 구축 | 전처리·빈도 계산 | 문서마다 독립이므로 여러 프로세스·머신에 나누어 처리(MapReduce) |
+| 실시간 갱신 | 문서가 추가되면 N과 df가 바뀌어 IDF가 낡음 | 새 문서는 posting list에 바로 추가하고, IDF와 정규화는 주기적으로 재계산. 검색엔진(Elasticsearch/Lucene)도 세그먼트 단위로 이렇게 처리 |
+| 한 대의 한계 | 문서가 더 늘면 한 대의 메모리·CPU 부족 | 문서를 여러 서버로 나누는 샤딩 → 각 서버의 상위 k개를 모아 다시 정렬 |
+| 의미 검색 | 임베딩(밀집 벡터)은 역색인을 쓸 수 없음 | 근사 최근접 이웃(ANN) 색인(HNSW, IVF) |
+
+## 3.5 후속 학습 방향
 
 | 한계 | 개선 방향 |
 |---|---|
@@ -471,7 +559,7 @@ cos(q, d) = (q·d) / (||q|| × ||d||) = 0.4246 / (1.0000 × 1.0000) = 0.4246
 | OOV·오타 (veru, tdrs) | **FastText**·서브워드 토큰화 (BPE, WordPiece): 단어 조각으로 처음 보는 단어도 표현 |
 | 동음이의어·부정 (space, not, 사과) | **문맥 임베딩** (BERT 계열): 같은 단어도 문장에 따라 다른 벡터 (3.3절) |
 | 짧은 문서·길이 편향 | **BM25** (보너스 2에서 P@5 0.940 → 1.000 확인), 스레드 문맥 활용 |
-| 대규모 검색 속도 | **역색인** + 희소 행렬 (보너스 3), 의미 검색은 근사 최근접 이웃(ANN) 색인 |
+| 대규모 검색 속도 | **역색인** + 희소 행렬 (보너스 3, 3.4절), 의미 검색은 근사 최근접 이웃(ANN) 색인 |
 
 ---
 
@@ -486,6 +574,8 @@ cos(q, d) = (q·d) / (||q|| × ||d||) = 0.4246 / (1.0000 × 1.0000) = 0.4246
 | 정규화의 의미, 유클리드 거리와의 비교 | 1.4절 "코사인 유사도 vs 유클리드 거리" (‖q − d‖² = 2 − 2cos 확인) |
 | TF-IDF 행렬의 차원 | 1.4절 (문서 수 × 어휘 수 = 3,607 × 11,547), 검증 로그의 shape |
 | 다의어 쿼리("사과") 문제와 해결 방안 | 3.3절 (영어 "apple"로 재현) |
+| 다른 데이터셋 적용 조건 | 1.6절 (데이터 조건 표, 다른 카테고리·CSV·한국어 실험) |
+| 100만 건 규모의 병목과 대응 | 3.4절 (측정 기반 메모리·검색 시간 추정) |
 | BoW가 문맥·어순을 반영하지 못하는 구체적 사례 | 3.1절 (`bow_limits.py` 실행 결과), 3.2절 오분류 사례 |
 | 전처리 기준(불용어, 특수문자 범위) 설계 근거 | 1.2절 표와 불용어 설계 설명 |
 

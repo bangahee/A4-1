@@ -46,7 +46,7 @@ class Corpus:
     tokens: list           # 전처리된 토큰 리스트
     labels: np.ndarray     # 정수 레이블
     label_names: list      # 레이블 이름 (영문)
-    source_index: np.ndarray  # fetch_20newsgroups 결과에서의 원래 위치 (추적용)
+    source_index: np.ndarray  # 원본 데이터에서의 원래 위치 (추적용)
     stats: dict = field(default_factory=dict)
 
     def __len__(self):
@@ -57,22 +57,20 @@ class Corpus:
         return [LABEL_KO.get(n, n) for n in self.label_names]
 
 
-def load_corpus(categories=CATEGORIES, tokenizer=preprocess, verbose=False) -> Corpus:
-    """데이터를 불러오고, 결측치를 제거하고, 전처리한 Corpus를 반환합니다.
+def build_corpus(raw_texts, raw_labels, label_names, tokenizer=preprocess, source_index=None) -> Corpus:
+    """원문·레이블 리스트에서 결측치를 제거하고 전처리한 Corpus를 만듭니다 (데이터셋과 무관).
 
-    doc_id는 반환된 Corpus 안에서의 위치(0, 1, 2, ...)입니다.
+    제거 대상: 원문이 비었거나 공백뿐인 문서, 레이블이 없는(None) 문서, 전처리 후 토큰이 0개인 문서.
+    다른 데이터셋도 이 함수만 거치면 검색기·분류 실험을 그대로 쓸 수 있습니다 (data/custom.py 참고).
     """
-    from sklearn.datasets import fetch_20newsgroups  # 데이터 다운로드에만 사용
-
-    raw = fetch_20newsgroups(subset="all", categories=list(categories),
-                             remove=("headers", "footers", "quotes"),
-                             shuffle=False, data_home=DATA_HOME)
-    n_raw = len(raw.data)
-
+    n_raw = len(raw_texts)
     texts, tokens, labels, src = [], [], [], []
-    n_empty_raw = n_empty_tok = 0
-    for i, (text, label) in enumerate(zip(raw.data, raw.target)):
-        if not text or not text.strip():
+    n_empty_raw = n_no_label = n_empty_tok = 0
+    for i, (text, label) in enumerate(zip(raw_texts, raw_labels)):
+        if label is None:
+            n_no_label += 1
+            continue
+        if not isinstance(text, str) or not text.strip():
             n_empty_raw += 1
             continue
         toks = tokenizer(text)
@@ -82,13 +80,28 @@ def load_corpus(categories=CATEGORIES, tokenizer=preprocess, verbose=False) -> C
         texts.append(text)
         tokens.append(toks)
         labels.append(int(label))
-        src.append(i)
+        src.append(i if source_index is None else source_index[i])
 
-    stats = {"n_raw": n_raw, "n_empty_raw": n_empty_raw,
+    stats = {"n_raw": n_raw, "n_empty_raw": n_empty_raw, "n_no_label": n_no_label,
              "n_empty_after_preprocess": n_empty_tok, "n_docs": len(texts)}
-    corpus = Corpus(texts, tokens, np.array(labels), list(raw.target_names),
-                    np.array(src), stats)
+    return Corpus(texts, tokens, np.array(labels, dtype=np.int64), list(label_names),
+                  np.array(src, dtype=np.int64), stats)
+
+
+def load_corpus(categories=CATEGORIES, tokenizer=preprocess, verbose=False) -> Corpus:
+    """20 Newsgroups를 불러오고, 결측치를 제거하고, 전처리한 Corpus를 반환합니다.
+
+    doc_id는 반환된 Corpus 안에서의 위치(0, 1, 2, ...)입니다.
+    categories를 바꾸면 20개 뉴스그룹 중 다른 조합으로도 같은 실험을 할 수 있습니다.
+    """
+    from sklearn.datasets import fetch_20newsgroups  # 데이터 다운로드에만 사용
+
+    raw = fetch_20newsgroups(subset="all", categories=list(categories),
+                             remove=("headers", "footers", "quotes"),
+                             shuffle=False, data_home=DATA_HOME)
+    corpus = build_corpus(raw.data, list(raw.target), raw.target_names, tokenizer)
     if verbose:
-        print(f"원본 문서 {n_raw}개 → 빈 문서 {n_empty_raw}개, 전처리 후 빈 문서 "
-              f"{n_empty_tok}개 제거 → {len(corpus)}개 사용")
+        s = corpus.stats
+        print(f"원본 문서 {s['n_raw']}개 → 빈 문서 {s['n_empty_raw']}개, 전처리 후 빈 문서 "
+              f"{s['n_empty_after_preprocess']}개 제거 → {len(corpus)}개 사용")
     return corpus

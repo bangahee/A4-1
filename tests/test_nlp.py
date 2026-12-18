@@ -5,11 +5,16 @@
 실행 방법:  python -m unittest discover tests -v
 """
 
+import csv
 import math
+import os
+import tempfile
 import unittest
 
 import numpy as np
 
+from data.custom import check_dataset, load_csv
+from data.newsgroups import build_corpus
 from nlp.bm25 import BM25
 from nlp.inverted_index import InvertedIndex
 from nlp.preprocess import make_snippet, preprocess
@@ -161,6 +166,38 @@ class TestBM25(unittest.TestCase):
         docs = [["x"] + ["pad"] * 19, ["x"] * 10 + ["pad"] * 10]
         s = BM25(docs).scores(["x"])
         self.assertLess(s[1] / s[0], 2.5)
+
+
+class TestCustomData(unittest.TestCase):
+    def _write_csv(self, rows):
+        tmp = tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8", newline="")
+        w = csv.writer(tmp)
+        w.writerow(["text", "label"])
+        w.writerows(rows)
+        tmp.close()
+        self.addCleanup(os.remove, tmp.name)
+        return tmp.name
+
+    def test_load_csv_removes_missing_and_maps_labels(self):
+        path = self._write_csv([["The shuttle launch", "space"], ["", "space"],
+                                ["Home run in the ninth", "baseball"], ["no label here", ""],
+                                ["the and of", "space"]])
+        c = load_csv(path, "text", "label")
+        self.assertEqual(c.label_names, ["baseball", "space"])         # 알파벳순 → 0, 1
+        self.assertEqual(c.labels.tolist(), [1, 0])
+        self.assertEqual(c.tokens, [["shuttle", "launch"], ["home", "run", "ninth"]])
+        self.assertEqual((c.stats["n_empty_raw"], c.stats["n_no_label"],
+                          c.stats["n_empty_after_preprocess"]), (1, 1, 1))
+
+    def test_check_dataset_flags_wrong_language(self):
+        c = build_corpus(["우주선이 발사되었다", "투수가 홈런을 맞았다"], [0, 1], ["a", "b"])
+        warnings = " ".join(check_dataset(c))
+        self.assertIn("빈 문서", warnings)
+        self.assertIn("500", warnings)
+
+    def test_custom_tokenizer_is_used(self):
+        c = build_corpus(["우주선이 발사되었다"], [0], ["a"], tokenizer=str.split)
+        self.assertEqual(c.tokens, [["우주선이", "발사되었다"]])
 
 
 if __name__ == "__main__":
