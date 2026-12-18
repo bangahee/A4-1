@@ -1,0 +1,45 @@
+=== 분류 성능 평가 ===
+모델: Logistic Regression (max_iter=2000, C=1.0, random_state=42)
+특성: 직접 구현 TF-IDF (raw TF, smooth_idf=True, norm='l2', min_df=3), 어휘 10167개 (학습 문서로만 fit)
+데이터: Train 2885 / Test 722 (8:2, stratify, random_state=42)
+카테고리: 컴퓨터 그래픽스(comp.graphics), 야구(rec.sport.baseball), 우주(sci.space), 정치(talk.politics.misc)
+
+정확도: 0.9197
+F1-Score (macro): 0.9198
+
+카테고리별 성능:
+                    precision    recall  f1-score   support
+
+     comp.graphics     0.9119    0.9263    0.9191       190
+rec.sport.baseball     0.9462    0.9263    0.9362       190
+         sci.space     0.9053    0.9005    0.9029       191
+talk.politics.misc     0.9150    0.9272    0.9211       151
+
+          accuracy                         0.9197       722
+         macro avg     0.9196    0.9201    0.9198       722
+      weighted avg     0.9198    0.9197    0.9197       722
+
+혼동 행렬 (행 = 실제, 열 = 예측):
+                           comp.graphics  rec.sport.baseball           sci.space  talk.politics.misc
+       comp.graphics                 176                   3                   8                   3
+  rec.sport.baseball                   3                 176                   5                   6
+           sci.space                  13                   2                 172                   4
+  talk.politics.misc                   1                   5                   5                 140
+
+[그림] figures/confusion_matrix.png
+
+=== 카테고리별 가중치(계수)가 가장 큰 단어 ===
+  컴퓨터 그래픽스: graphics, file, image, computer, files, hi, version, looking, code, software, format, bit
+        야구: baseball, game, games, team, year, hit, league, players, ball, cubs, stats, season
+        우주: space, orbit, moon, nasa, launch, sky, shuttle, earth, spacecraft, solar, satellite, sci
+        정치: people, clinton, government, president, gay, homosexual, men, tax, batf, state, children, trial
+
+오분류 58개 상세 분석은 reports/misclassified_log.txt 참고
+  - 오분류 문서 중 토큰 10개 이하인 짧은 문서: 23/58 (테스트 전체에서는 91/722)
+
+=== 전처리 설정 비교 (같은 Train/Test 분할, 같은 모델) ===
+설정                                           어휘 수      정확도  F1(macro)
+기본 파이프라인 (정제+불용어+표기 통합)                     10167   0.9197     0.9198
+불용어 제거 안 함                                  10411   0.8961     0.8962
+표기 통합(동의어) 안 함                              10177   0.9197     0.9198
+정제 없이 공백 분할만 (대소문자·구두점 유지)                  16214   0.8518     0.8524

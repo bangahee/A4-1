@@ -1,0 +1,49 @@
+=== 검색 결과 (방식: bm25, 문서 3607개) ===
+
+Query: "space shuttle launch"
+Top 5 결과:
+1. [15.228] (doc_id=429, 우주) "Sorry for asking a question that's not entirely based on the technical aspects of space, b..."
+2. [15.155] (doc_id=866, 우주) "This notice will be posted weekly in sci.space, sci.astro, and sci.space.shuttle. The Freq..."
+3. [14.925] (doc_id=212, 우주) "For an essay, I am writing about the space shuttle and a need for a better propulsion syst..."
+4. [14.740] (doc_id=2288, 우주) ": >the Single Launch Core Station concept. A Shuttle external tank and solid : >rocket boo..."
+5. [13.458] (doc_id=2534, 우주) "I like this statement, though for my own reasons. Cost comparisons depend a lot on whether..."
+
+Query: "jpeg image compression format"
+Top 5 결과:
+1. [20.378] (doc_id=3405, 컴퓨터 그래픽스) "Archive-name: jpeg-faq Last-modified: 2 May 1993 This FAQ article discusses JPEG image com..."
+2. [20.377] (doc_id=3191, 컴퓨터 그래픽스) "Archive-name: jpeg-faq Last-modified: 16 May 1993 This FAQ article discusses JPEG image co..."
+3. [20.351] (doc_id=1521, 컴퓨터 그래픽스) "Archive-name: jpeg-faq Last-modified: 18 April 1993 This FAQ article discusses JPEG image..."
+4. [18.881] (doc_id=3081, 컴퓨터 그래픽스) "Hello: can anybody help me to find a program that converts a format named "raw" (also know..."
+5. [18.181] (doc_id=1482, 컴퓨터 그래픽스) ": : Where could I find a description of the JPG file format? Specifically : I need to know..."
+
+Query: "pitcher home run season"
+Top 5 결과:
+1. [15.850] (doc_id=3038, 야구) "Quite honestly, this one is ridiculous. Consider the following scenario: Runner on third...."
+2. [15.509] (doc_id=1377, 야구) "tes: Did anyone think that Texas would have the top two home run leaders at a given point..."
+3. [15.153] (doc_id=2009, 야구) "I am hoping to produce the first update of the BB DDD this week; please send info about th..."
+4. [14.888] (doc_id=1251, 야구) "Would you say the same thing about the Dodgers in '65 or '66? True, Cone is probably as go..."
+5. [12.049] (doc_id=217, 야구) "anyone know the outcome of tonight's jays game? -home runs? -winning pitcher?"
+
+Query: "president clinton tax plan"
+Top 5 결과:
+1. [19.279] (doc_id=38, 정치) "Yes, sadly, this is true. The primary reason, and the essence of the details that you are..."
+2. [15.672] (doc_id=58, 정치) "Ahhh, remember the days of Yesterday? When we were only going to pay $17 / month? When onl..."
+3. [14.348] (doc_id=601, 정치) "THE WHITE HOUSE Office of the Press Secretary ____________________________________________..."
+4. [13.839] (doc_id=300, 정치) "[purile babble deleted] Well, some form of guaranteed health care isn't a bad idea, but, y..."
+5. [12.861] (doc_id=563, 정치) "does anyone have Prez. Clinton`s e-mail address. thanks a lot"
+
+Query: "nasa moon mission"
+Top 5 결과:
+1. [14.089] (doc_id=567, 우주) "Original to: [EMAIL] G'day [EMAIL] 21 Apr 93 22:25, [EMAIL] wrote to All: kc> [EMAIL] (Cra..."
+2. [11.617] (doc_id=2085, 우주) "It may be that they just didn't mention it, or that they actually haven't thought about it..."
+3. [11.477] (doc_id=1191, 우주) "Did the Russian spacecraft(s) on the ill-fated Phobos mission a few years ago send back an..."
+4. [10.532] (doc_id=55, 우주) "That is an idea.. The most efficient moon habitat.. also the idea of how to get the people..."
+5. [10.444] (doc_id=230, 우주) "For the purpose of a contest, I'd bet some things could be cut. Like fuel for re-entry, an..."
+
+Query: "3d rendering software"
+Top 5 결과:
+1. [13.409] (doc_id=390, 컴퓨터 그래픽스) "Hello, I am searching for rendering software which has been developed to specifically take..."
+2. [10.547] (doc_id=2586, 컴퓨터 그래픽스) "I heard a friend who just return from NAB from Las Vegas confirm that RealSoft will be rel..."
+3. [10.367] (doc_id=2451, 컴퓨터 그래픽스) "Yes. There are many methods of rendering, raytracing is one of them. You didn't say what y..."
+4. [10.150] (doc_id=1175, 컴퓨터 그래픽스) "Yes, I do. A couple of years ago, I did a comparison of the two products. Some of this may..."
+5. [9.582] (doc_id=2226, 컴퓨터 그래픽스) "Does anyone truely understand the "INVALID NORMAL ARRAY" error 3ds gives you while renderi..."

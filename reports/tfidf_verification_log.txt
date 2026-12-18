@@ -1,0 +1,81 @@
+=== TF-IDF 구현 검증 결과 ===
+데이터: 20 Newsgroups 4개 카테고리 ['comp.graphics', 'rec.sport.baseball', 'sci.space', 'talk.politics.misc']
+문서 수: 3729 → 결측치 제거 후 3607 (빈 원문 105개, 전처리 후 빈 문서 17개 제거)
+비교 방법: 같은 토큰 리스트를 두 구현에 입력 (sklearn analyzer=identity, lowercase=False)
+
+[1] 기본 설정 (검색·분류에서 사용하는 설정) ─────────────────────────────
+[기본: raw TF + smooth IDF + L2]
+  - sklearn 설정: sublinear_tf=False, binary=False, smooth_idf=True, norm='l2', min_df=3, analyzer=identity
+  - 직접 구현 설정: tf_mode='raw', smooth_idf=True, norm='l2', min_df=3
+  - TF-IDF 행렬 shape: 직접 구현 (3607, 11547) / sklearn (3607, 11547), 0이 아닌 원소 198,508개 (0.477%)
+  - 어휘 일치: True   IDF 최대 오차: 0.00e+00
+  - 최대 오차: 7.77e-16
+  - 평균 오차: 5.25e-20
+  - 소요 시간: 직접 구현 0.10s / sklearn 0.09s
+  - 결과: PASS (허용 오차 1e-06 이내)
+
+[2] 다른 설정 조합 ──────────────────────────────────────────────────────
+[sublinear_tf=True (TF = 1 + ln tf)]
+  - sklearn 설정: sublinear_tf=True, binary=False, smooth_idf=True, norm='l2', min_df=3, analyzer=identity
+  - 직접 구현 설정: tf_mode='log', smooth_idf=True, norm='l2', min_df=3
+  - TF-IDF 행렬 shape: 직접 구현 (3607, 11547) / sklearn (3607, 11547), 0이 아닌 원소 198,508개 (0.477%)
+  - 어휘 일치: True   IDF 최대 오차: 0.00e+00
+  - 최대 오차: 2.64e-16
+  - 평균 오차: 6.71e-20
+  - 소요 시간: 직접 구현 0.12s / sklearn 0.08s
+  - 결과: PASS (허용 오차 1e-06 이내)
+
+[smooth_idf=False (IDF = ln(N/df) + 1)]
+  - sklearn 설정: sublinear_tf=False, binary=False, smooth_idf=False, norm='l2', min_df=3, analyzer=identity
+  - 직접 구현 설정: tf_mode='raw', smooth_idf=False, norm='l2', min_df=3
+  - TF-IDF 행렬 shape: 직접 구현 (3607, 11547) / sklearn (3607, 11547), 0이 아닌 원소 198,508개 (0.477%)
+  - 어휘 일치: True   IDF 최대 오차: 0.00e+00
+  - 최대 오차: 9.99e-16
+  - 평균 오차: 5.11e-20
+  - 소요 시간: 직접 구현 0.09s / sklearn 0.08s
+  - 결과: PASS (허용 오차 1e-06 이내)
+
+[norm='l1']
+  - sklearn 설정: sublinear_tf=False, binary=False, smooth_idf=True, norm='l1', min_df=3, analyzer=identity
+  - 직접 구현 설정: tf_mode='raw', smooth_idf=True, norm='l1', min_df=3
+  - TF-IDF 행렬 shape: 직접 구현 (3607, 11547) / sklearn (3607, 11547), 0이 아닌 원소 198,508개 (0.477%)
+  - 어휘 일치: True   IDF 최대 오차: 0.00e+00
+  - 최대 오차: 1.25e-16
+  - 평균 오차: 1.21e-20
+  - 소요 시간: 직접 구현 0.09s / sklearn 0.08s
+  - 결과: PASS (허용 오차 1e-06 이내)
+
+[norm=None (정규화 없음)]
+  - sklearn 설정: sublinear_tf=False, binary=False, smooth_idf=True, norm=None, min_df=3, analyzer=identity
+  - 직접 구현 설정: tf_mode='raw', smooth_idf=True, norm=None, min_df=3
+  - TF-IDF 행렬 shape: 직접 구현 (3607, 11547) / sklearn (3607, 11547), 0이 아닌 원소 198,508개 (0.477%)
+  - 어휘 일치: True   IDF 최대 오차: 0.00e+00
+  - 최대 오차: 0.00e+00
+  - 평균 오차: 0.00e+00
+  - 소요 시간: 직접 구현 0.07s / sklearn 0.08s
+  - 결과: PASS (허용 오차 1e-06 이내)
+
+[binary=True (TF = 1)]
+  - sklearn 설정: sublinear_tf=False, binary=True, smooth_idf=True, norm='l2', min_df=3, analyzer=identity
+  - 직접 구현 설정: tf_mode='binary', smooth_idf=True, norm='l2', min_df=3
+  - TF-IDF 행렬 shape: 직접 구현 (3607, 11547) / sklearn (3607, 11547), 0이 아닌 원소 198,508개 (0.477%)
+  - 어휘 일치: True   IDF 최대 오차: 0.00e+00
+  - 최대 오차: 2.22e-16
+  - 평균 오차: 7.90e-20
+  - 소요 시간: 직접 구현 0.11s / sklearn 0.08s
+  - 결과: PASS (허용 오차 1e-06 이내)
+
+[3] 학습-적용 분리: 무작위 80% 문서로 fit → 나머지 20% transform (시드 42) ──────────────
+[fit(train) → transform(test)]
+  - sklearn 설정: sublinear_tf=False, binary=False, smooth_idf=True, norm='l2', min_df=3, analyzer=identity
+  - 직접 구현 설정: tf_mode='raw', smooth_idf=True, norm='l2', min_df=3
+  - TF-IDF 행렬 shape: 직접 구현 (722, 10192) / sklearn (722, 10192), 0이 아닌 원소 35,760개 (0.486%)
+  - 어휘 일치: True   IDF 최대 오차: 0.00e+00
+  - 최대 오차: 2.50e-16
+  - 평균 오차: 4.81e-20
+  - 소요 시간: 직접 구현 0.04s / sklearn 0.04s
+  - 결과: PASS (허용 오차 1e-06 이내)
+
+=== 요약 ===
+7/7개 설정 PASS (허용 오차 1e-06)
+제출 기준 설정: smooth_idf=True, sublinear_tf=False, norm='l2' (sklearn 기본값과 동일), min_df=3

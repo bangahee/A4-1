@@ -1,0 +1,60 @@
+=== 검색 결과 (방식: tfidf, 문서 3607개) ===
+
+Query: "space shuttle launch"
+Top 5 결과:
+1. [0.425] (doc_id=479, 우주) "COMMERCIAL SPACE NEWS/SPACE TECHNOLOGY INVESTOR NUMBER 22 This is number twenty-two in an..."
+2. [0.402] (doc_id=212, 우주) "For an essay, I am writing about the space shuttle and a need for a better propulsion syst..."
+3. [0.399] (doc_id=429, 우주) "Sorry for asking a question that's not entirely based on the technical aspects of space, b..."
+4. [0.391] (doc_id=2661, 우주) "("like most good ideas,..." please, people!) _Five Weeks in a Balloon_. Not a good idea un..."
+5. [0.390] (doc_id=2664, 우주) "I don't think a reboost exercise is analogous to a shuttle landing/launch in terms of stre..."
+
+=== 코사인 유사도 계산 과정 (1위 문서 doc_id=479) ===
+쿼리 토큰: ['space', 'shuttle', 'launch']
+쿼리에 나온 차원만 표시 (나머지 차원은 쿼리 값이 0이라 내적에 기여하지 않음):
+           launch |      shuttle |        space
+  q:       0.6380 |       0.6114 |       0.4682
+  d:       0.4737 |       0.0092 |       0.2493
+  q·d 항: 0.3022 + 0.0056 + 0.1167 = 0.4246
+||q|| = 1.0000,  ||d|| = 1.0000  (L2 정규화했으므로 둘 다 1)
+cos(q, d) = (q·d) / (||q|| × ||d||) = 0.4246 / (1.0000 × 1.0000) = 0.4246
+문서 벡터에서 0이 아닌 차원 수: 1115 / 11547
+
+Query: "jpeg image compression format"
+Top 5 결과:
+1. [0.566] (doc_id=3191, 컴퓨터 그래픽스) "Archive-name: jpeg-faq Last-modified: 16 May 1993 This FAQ article discusses JPEG image co..."
+2. [0.565] (doc_id=3405, 컴퓨터 그래픽스) "Archive-name: jpeg-faq Last-modified: 2 May 1993 This FAQ article discusses JPEG image com..."
+3. [0.564] (doc_id=1521, 컴퓨터 그래픽스) "Archive-name: jpeg-faq Last-modified: 18 April 1993 This FAQ article discusses JPEG image..."
+4. [0.439] (doc_id=3081, 컴퓨터 그래픽스) "Hello: can anybody help me to find a program that converts a format named "raw" (also know..."
+5. [0.432] (doc_id=1482, 컴퓨터 그래픽스) ": : Where could I find a description of the JPG file format? Specifically : I need to know..."
+
+Query: "pitcher home run season"
+Top 5 결과:
+1. [0.335] (doc_id=217, 야구) "anyone know the outcome of tonight's jays game? -home runs? -winning pitcher?"
+2. [0.326] (doc_id=1377, 야구) "tes: Did anyone think that Texas would have the top two home run leaders at a given point..."
+3. [0.311] (doc_id=1043, 컴퓨터 그래픽스) "-- ||||||||||| ||||||||||| _|||||||||||_______________________|||||||||||_ [EMAIL] -||||||..."
+4. [0.305] (doc_id=2009, 야구) "I am hoping to produce the first update of the BB DDD this week; please send info about th..."
+5. [0.281] (doc_id=3038, 야구) "Quite honestly, this one is ridiculous. Consider the following scenario: Runner on third...."
+
+Query: "president clinton tax plan"
+Top 5 결과:
+1. [0.488] (doc_id=563, 정치) "does anyone have Prez. Clinton`s e-mail address. thanks a lot"
+2. [0.364] (doc_id=601, 정치) "THE WHITE HOUSE Office of the Press Secretary ____________________________________________..."
+3. [0.303] (doc_id=2637, 정치) "THE WHITE HOUSE Office of the Press Secretary ____________________________________________..."
+4. [0.301] (doc_id=958, 정치) "And we all hope, Teddy, that you will graduate from the first grade while Clinton is Presi..."
+5. [0.279] (doc_id=58, 정치) "Ahhh, remember the days of Yesterday? When we were only going to pay $17 / month? When onl..."
+
+Query: "nasa moon mission"
+Top 5 결과:
+1. [0.351] (doc_id=1350, 우주) "Is it right??? That is new stuff for me. So it means that you just can not put a sattellit..."
+2. [0.310] (doc_id=1191, 우주) "Did the Russian spacecraft(s) on the ill-fated Phobos mission a few years ago send back an..."
+3. [0.305] (doc_id=3557, 우주) "I have often thought about, if its possible to have a powerfull laser on earth, to light a..."
+4. [0.303] (doc_id=2393, 우주) "Someone from NASA posted that there were very significant mass margins on the HST re-boost..."
+5. [0.286] (doc_id=2085, 우주) "It may be that they just didn't mention it, or that they actually haven't thought about it..."
+
+Query: "3d rendering software"
+Top 5 결과:
+1. [0.584] (doc_id=2451, 컴퓨터 그래픽스) "Yes. There are many methods of rendering, raytracing is one of them. You didn't say what y..."
+2. [0.463] (doc_id=2226, 컴퓨터 그래픽스) "Does anyone truely understand the "INVALID NORMAL ARRAY" error 3ds gives you while renderi..."
+3. [0.440] (doc_id=390, 컴퓨터 그래픽스) "Hello, I am searching for rendering software which has been developed to specifically take..."
+4. [0.356] (doc_id=1598, 우주) "Nick Haines sez; >(given that I've heard the Shuttle software rated as Level 5 in >maturit..."
+5. [0.330] (doc_id=115, 컴퓨터 그래픽스) ": 3DO is still a concept. : The software is what sells and what will determine its : succe..."

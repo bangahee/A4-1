@@ -1,0 +1,57 @@
+=== 오분류 케이스 분석 (테스트 722개 중 58개 오분류, 확신도 높은 순 8개) ===
+
+[케이스 1] doc_id=3292
+예측: 컴퓨터 그래픽스 (0.82) / 실제: 우주 (0.10)
+토큰 수: 77, TF-IDF 0이 아닌 차원: 50
+문서: "I commend everybody to look at the FTP site 'ftp.cicb.fr' -> Ethernet address 129.20.128.2 <- in the directory /pub/Images/ASTRO: there are lots of images (all of kinds in astronomy subject) especially in GIF format and a NEW ! directory of some JPL animations For your comfort, README files in all s..."
+예측 클래스 기여 단어: ftp(0.62), images(0.43), image(0.19), files(0.15), directory(0.14), site(0.13)
+실제 클래스 기여 단어: astro(0.18), astronomy(0.11), jpl(0.07), description(0.04), note(0.03), especially(0.02)
+
+[케이스 2] doc_id=124
+예측: 컴퓨터 그래픽스 (0.65) / 실제: 우주 (0.25)
+토큰 수: 22, TF-IDF 0이 아닌 차원: 20
+문서: "There are several star map programs available. Your job is to choose that you like. Try anonymous-FTP from: ftp.funet.fi:pub/astro/pc/stars pc/solar mac amiga atari"
+예측 클래스 기여 단어: ftp(0.51), pc(0.46), map(0.22), amiga(0.20), programs(0.15), available(0.14)
+실제 클래스 기여 단어: solar(0.30), astro(0.19), stars(0.09), star(0.08), several(0.08), mac(0.04)
+
+[케이스 3] doc_id=687
+예측: 컴퓨터 그래픽스 (0.65) / 실제: 우주 (0.22)
+토큰 수: 73, TF-IDF 0이 아닌 차원: 40
+문서: "I have the "osculating elements at perigee" of an orbit, which I need to convert to something useful, preferably distance from the earth in evenly spaced time intervals. A GSM coordinate system is preferable, but I convert from other systems. C, pascal, or fortran code, or if you can point me to a b..."
+예측 클래스 기여 단어: file(0.25), convert(0.22), code(0.17), advance(0.13), thanks(0.13), inc(0.12)
+실제 클래스 기여 단어: orbit(0.25), earth(0.18), distance(0.06), elements(0.04), eccentricity(0.03), book(0.03)
+
+[케이스 4] doc_id=3569
+예측: 컴퓨터 그래픽스 (0.60) / 실제: 야구 (0.19)
+토큰 수: 5, TF-IDF 0이 아닌 차원: 4
+문서: "I would be veru interested also, if there is one. Could someone please send me some info?"
+예측 클래스 기여 단어: interested(0.58), please(0.38), info(0.27)
+실제 클래스 기여 단어: info(0.11), send(0.03)
+
+[케이스 5] doc_id=1212
+예측: 야구 (0.55) / 실제: 정치 (0.14)
+토큰 수: 18, TF-IDF 0이 아닌 차원: 13
+문서: "What did this have to do with SF? And please don't answer that a number of libertarians are SF fans or vice versa. I know a number of SF fans who are also baseball fans but I don't plan on posting the Red Sox schedule."
+예측 클래스 기여 단어: fans(0.49), baseball(0.44), sox(0.23), red(0.13), schedule(0.05)
+실제 클래스 기여 단어: libertarians(0.14), vice(0.07), number(0.04), plan(0.03), sf(0.01)
+
+[케이스 6] doc_id=3211
+예측: 컴퓨터 그래픽스 (0.54) / 실제: 우주 (0.19)
+토큰 수: 17, TF-IDF 0이 아닌 차원: 16
+문서: "Could someone please help me. I am trying to find the address to the TDRS receiving station at White Sands Missile Range. I am interested in possible employment and would like to write for information."
+예측 클래스 기여 단어: help(0.25), interested(0.24), write(0.22), find(0.20), please(0.16), information(0.13)
+실제 클래스 기여 단어: station(0.13), possible(0.11), missile(0.11), range(0.05), information(0.02), employment(0.01)
+
+[케이스 7] doc_id=874
+예측: 컴퓨터 그래픽스 (0.54) / 실제: 우주 (0.27)
+토큰 수: 10, TF-IDF 0이 아닌 차원: 10
+문서: "Hello. I am looking for a program (or algorithm) that can be used to compute sunrise and sunset times. I would appreciate any advice."
+예측 클래스 기여 단어: looking(0.36), hello(0.34), algorithm(0.31), program(0.28), compute(0.02)
+실제 클래스 기여 단어: sunset(0.17), sunrise(0.14), appreciate(0.09), program(0.06), compute(0.06), times(0.03)
+
+[케이스 8] doc_id=159
+예측: 우주 (0.53) / 실제: 컴퓨터 그래픽스 (0.26)
+토큰 수: 22, TF-IDF 0이 아닌 차원: 17
+문서: "Wouldn't this require a hyper-sphere. In 3-space, 4 points over specifies a sphere as far as I can see. Unless that is you can prove that a point exists in 3-space that is equi-distant from the 4 points, and this may not necessarily happen. Correct me if I'm wrong (which I quite possibly am!) steve..."
+예측 클래스 기여 단어: space(1.30), require(0.06), far(0.05), unless(0.04), possibly(0.03), exists(0.03)
+실제 클래스 기여 단어: points(0.40), sphere(0.32), point(0.11), wrong(0.01), distant(0.01)

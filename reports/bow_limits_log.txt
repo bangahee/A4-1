@@ -1,0 +1,51 @@
+=== BoW 한계 분석 (학습 문서 2,885개로 fit한 TF-IDF + 로지스틱 회귀) ===
+
+[문제 1: 어순 무시]
+"the pitcher hit the batter" vs "the batter hit the pitcher"
+  토큰: ['pitcher', 'hit', 'batter'] vs ['batter', 'hit', 'pitcher']
+  코사인 유사도 = 1.0000, 벡터 완전히 동일: True
+  → 누가 누구를 맞혔는지(주어/목적어)가 사라집니다. BoW는 단어의 '집합'만 봅니다.
+
+[문제 2: 부정어 소실 (불용어 제거의 부작용)]
+"the shuttle launch was a success" vs "the shuttle launch was not a success"
+  토큰: ['shuttle', 'launch', 'success'] vs ['shuttle', 'launch', 'success']
+  코사인 유사도 = 1.0000
+  → 'not'이 불용어라 제거되어 정반대 의미가 같은 벡터가 됩니다. 불용어를 남겨도
+    'not'과 'success'의 관계(수식 범위)는 BoW로 표현할 수 없습니다.
+
+[문제 3: 동음이의어 — 같은 철자, 다른 의미]
+  단어마다 카테고리별 계수(가중치)가 하나씩만 있습니다:
+            컴퓨터 그래픽스        야구        우주        정치
+     space       -1.34       -1.80       +5.08       -1.94
+     pitch       -0.35       +1.06       -0.39       -0.32
+    launch       -0.65       -0.67       +2.03       -0.71
+    strike       -0.17       +0.36       -0.21       +0.02
+  "disk space for files"  (디스크 공간 → 정답은 컴퓨터)
+    → 예측: 우주 (0.79)
+  "a vector space has a basis"  (수학의 벡터 공간 → 우주와 무관)
+    → 예측: 우주 (0.79)
+  "his sales pitch was rejected"  (영업 제안(pitch) → 야구와 무관)
+    → 예측: 야구 (0.45)
+  "the launch of the new software product"  (제품 출시(launch) → 정답은 컴퓨터)
+    → 예측: 우주 (0.58)
+  "the strike was called by the union"  (노조 파업(strike) → 야구와 무관)
+    → 예측: 야구 (0.30)
+  "I need more disk space for my image files"  (디스크 공간, 단 'image'·'files'가 함께 있음)
+    → 예측: 컴퓨터 그래픽스 (0.60)
+  → 'space'·'launch'는 우주, 'pitch'·'strike'는 야구 쪽 계수가 커서, 다른 의미로 쓰여도
+    그 카테고리로 끌려갑니다. 마지막 문장은 맞혔지만 문맥을 이해해서가 아니라 'image'·'files'의
+    계수 합이 'space'보다 컸을 뿐입니다. 단어 하나에 축이 하나뿐이라 의미 구분이 불가능합니다.
+    (classify.py 오분류 케이스 8의 "3-space"가 실제 테스트 데이터에서 같은 이유로 틀린 사례)
+
+[문제 4: 동의어 — 다른 철자, 같은 의미]
+  "car" vs "automobile": 코사인 유사도 = 0.0000  (어휘에 있는 단어: ['car', 'automobile'])
+  "picture" vs "image": 코사인 유사도 = 0.0000  (어휘에 있는 단어: ['picture', 'image'])
+  "spaceship" vs "spacecraft": 코사인 유사도 = 0.0000  (어휘에 있는 단어: ['spacecraft'])
+  → 의미가 같아도 서로 다른 차원(축)이므로 내적이 0입니다. 'picture'로 검색하면
+    'image'만 쓴 문서는 찾지 못합니다. 표기 통합 사전으로는 일부만 해결됩니다.
+
+[문제 5: 어휘 밖 단어(OOV)]
+  "covid vaccine smartphone" → 토큰 ['covid', 'vaccine', 'smartphone'], 어휘에 없는 단어 ['covid', 'vaccine', 'smartphone'], 벡터 노름 = 0.0
+  "quarterback touchdown" → 토큰 ['quarterback', 'touchdown'], 어휘에 없는 단어 ['quarterback', 'touchdown'], 벡터 노름 = 0.0
+  → 1993년 게시물로 만든 어휘에는 새 단어가 없어 쿼리 벡터가 0이 되고 검색 결과도 없습니다.
+    (미식축구 용어처럼 '비슷한 주제'라는 사실조차 알 수 없습니다.)
