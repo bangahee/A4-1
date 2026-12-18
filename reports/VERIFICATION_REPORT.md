@@ -17,6 +17,7 @@ python verify_tfidf.py      # 결과는 reports/tfidf_verification_log.txt 에 �
 | TF (raw) | `tf(t,d)` = 문서 d에서 단어 t의 출현 횟수 | `sublinear_tf=False` (기본값) |
 | TF (log) | `1 + ln tf(t,d)` (tf > 0일 때) | `sublinear_tf=True` |
 | TF (binary) | `1` (tf > 0일 때) | `binary=True` |
+| TF (double) | `0.5 + 0.5 · tf / (문서 내 최대 tf)` (tf > 0일 때) | 옵션 없음 → `CountVectorizer` + 같은 식 + `TfidfTransformer`로 비교 |
 | IDF (smooth) | `ln((1 + N) / (1 + df(t))) + 1` | `smooth_idf=True` (기본값) |
 | IDF (no smooth) | `ln(N / df(t)) + 1` | `smooth_idf=False` |
 | TF-IDF | `w(t,d) = tf(t,d) × idf(t)` | — |
@@ -44,18 +45,21 @@ python verify_tfidf.py      # 결과는 reports/tfidf_verification_log.txt 에 �
 | 4 | `norm='l1'` | (3607, 11547) | ✅ | 0.00e+00 | 1.25e-16 | ✅ PASS |
 | 5 | `norm=None` | (3607, 11547) | ✅ | 0.00e+00 | 0.00e+00 | ✅ PASS |
 | 6 | `binary=True` | (3607, 11547) | ✅ | 0.00e+00 | 2.22e-16 | ✅ PASS |
-| 7 | 학습 80%로 fit → 처음 보는 20% transform | (722, 10192) | ✅ | 0.00e+00 | 2.50e-16 | ✅ PASS |
+| 7 | double TF (아래 설명) | (3607, 11547) | ✅ | — | 2.22e-16 | ✅ PASS |
+| 8 | 학습 80%로 fit → 처음 보는 20% transform | (722, 10192) | ✅ | 0.00e+00 | 2.50e-16 | ✅ PASS |
 
-7개 설정 모두 최대 오차가 1e-15 이하로, 허용 오차 1e-6보다 10⁹배 이상 작습니다. 남은 오차는 float64의 반올림 오차(기계 엡실론 ≈ 2.2e-16) 수준이며, 덧셈 순서(예: L2 노름을 `einsum`으로 더하는지, sparse 행렬로 더하는지)가 달라서 생기는 차이입니다. `norm=None`이 정확히 0인 것은 나눗셈이 없어 두 구현의 연산 순서가 완전히 같기 때문입니다.
+8개 설정 모두 최대 오차가 1e-15 이하로, 허용 오차 1e-6보다 10⁹배 이상 작습니다. 남은 오차는 float64의 반올림 오차(기계 엡실론 ≈ 2.2e-16) 수준이며, 덧셈 순서(예: L2 노름을 `einsum`으로 더하는지, sparse 행렬로 더하는지)가 달라서 생기는 차이입니다. `norm=None`이 정확히 0인 것은 나눗셈이 없어 두 구현의 연산 순서가 완전히 같기 때문입니다.
 
-7번 검증은 분류 실험(`classify.py`)과 같은 방식입니다. 테스트 문서에는 학습 어휘에 없는 단어가 있는데, 두 구현 모두 그 단어를 똑같이 무시하는지 확인합니다.
+7번 double TF는 sklearn `TfidfVectorizer`에 해당 옵션이 없습니다. 그래서 sklearn `CountVectorizer(analyzer=identity, min_df=3)`가 센 빈도 행렬(희소 행렬)의 0이 아닌 칸에 double 식을 따로 적용하고, sklearn `TfidfTransformer(smooth_idf=True, norm='l2')`로 IDF와 정규화를 계산해 직접 구현(`tf_mode='double'`, dense 행렬)과 비교했습니다. 빈도 세기·IDF·정규화는 sklearn이, TF 식은 희소 행렬 위에서 따로 계산하므로 직접 구현과 계산 경로가 다릅니다.
+
+8번 검증은 분류 실험(`classify.py`)과 같은 방식입니다. 테스트 문서에는 학습 어휘에 없는 단어가 있는데, 두 구현 모두 그 단어를 똑같이 무시하는지 확인합니다.
 
 ## 기본 설정을 고른 이유
 
 | 설정 | 선택 | 이유 |
 |---|---|---|
 | `smooth_idf=True` | 사용 | 쿼리나 테스트 문서를 변환할 때 0으로 나누는 일을 원천적으로 막음. sklearn 기본값이라 다른 사람이 재현하기도 쉬움 |
-| `sublinear_tf=False` | raw TF | 미션 예시와 같은 기본 설정. log TF가 검색에서 조금 더 좋았지만(보너스 1 참고) 기본 검증 설정은 표준 그대로 둠 |
+| `sublinear_tf=False` | raw TF | 미션 예시와 같은 기본 설정. log TF는 쿼리 20개에서 조금 더 좋았지만, 제목 쿼리 1,587개에서는 raw와 차이가 없었음 (실험 리포트 1.4절) |
 | `norm='l2'` | 사용 | L2 정규화를 하면 코사인 유사도가 곧 내적이 되고, 문서 길이의 영향이 사라짐 |
 | `min_df=3` | 사용 | 문서 2개 이하에만 나오는 단어(오타, 사람 이름, 깨진 문자열)를 제거. 어휘가 29,207 → 11,547개(60% 감소)로 줄어 dense 행렬이 0.84 GB → 0.33 GB |
 
