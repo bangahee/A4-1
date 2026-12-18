@@ -1,0 +1,27 @@
+Python 3.10 실행 기록 (uv로 설치한 CPython 3.10.22)
+패키지: numpy 2.2.6, scikit-learn 1.7.2, matplotlib 3.10.9, seaborn 0.13.2
+
+[1] 단위 테스트: python -m unittest discover tests
+Ran 24 tests in 1.033s
+
+OK
+
+[2] 스크립트 실행 (모두 오류 없이 종료)
+  OK  python verify_tfidf.py          (double TF 포함 8/8 PASS)
+  OK  python main.py --query 'space shuttle launch'
+  OK  python classify.py
+  OK  python bow_limits.py
+  OK  python concepts.py
+  OK  python bonus_bm25.py
+  OK  python bonus_tf_variants.py
+  OK  python portability.py
+  OK  python scale_estimate.py        (100만 문서 실측 포함)
+  OK  python eval_subject_queries.py  (제목 쿼리 1,587개 평가)
+  OK  python bonus_inverted_index.py  (520개 쿼리 결과 일치)
+
+[3] 결과 비교 (3.14에서 만든 저장소 로그와 비교)
+  정확도·F1·P@k·오분류·어휘 수 등 모든 결과 수치가 같음. 실행 시간 줄만 다름.
+  제목 쿼리 평가 결과(P@5 등)와 100만 문서 실측의 정확성·메모리도 같음.
+  유일한 차이: tfidf_verification_log.txt의 norm='l1' 최대 오차 1.25e-16 → 1.39e-16
+  (NumPy 버전 차이로 생기는 부동소수점 반올림 크기 차이이며, 허용 오차 1e-6보다 훨씬 작음)
+  저장소의 로그와 그림은 Python 3.14 실행 결과를 유지함.

@@ -11,7 +11,7 @@
   - 어휘 일치: True   IDF 최대 오차: 0.00e+00
   - 최대 오차: 7.77e-16
   - 평균 오차: 5.25e-20
-  - 소요 시간: 직접 구현 0.10s / sklearn 0.09s
+  - 소요 시간: 직접 구현 0.11s / sklearn 0.11s
   - 결과: PASS (허용 오차 1e-06 이내)
 
 [2] 다른 설정 조합 ──────────────────────────────────────────────────────
@@ -22,7 +22,7 @@
   - 어휘 일치: True   IDF 최대 오차: 0.00e+00
   - 최대 오차: 2.64e-16
   - 평균 오차: 6.71e-20
-  - 소요 시간: 직접 구현 0.12s / sklearn 0.08s
+  - 소요 시간: 직접 구현 0.16s / sklearn 0.08s
   - 결과: PASS (허용 오차 1e-06 이내)
 
 [smooth_idf=False (IDF = ln(N/df) + 1)]
@@ -32,7 +32,7 @@
   - 어휘 일치: True   IDF 최대 오차: 0.00e+00
   - 최대 오차: 9.99e-16
   - 평균 오차: 5.11e-20
-  - 소요 시간: 직접 구현 0.09s / sklearn 0.08s
+  - 소요 시간: 직접 구현 0.10s / sklearn 0.08s
   - 결과: PASS (허용 오차 1e-06 이내)
 
 [norm='l1']
@@ -62,7 +62,15 @@
   - 어휘 일치: True   IDF 최대 오차: 0.00e+00
   - 최대 오차: 2.22e-16
   - 평균 오차: 7.90e-20
-  - 소요 시간: 직접 구현 0.11s / sklearn 0.08s
+  - 소요 시간: 직접 구현 0.13s / sklearn 0.08s
+  - 결과: PASS (허용 오차 1e-06 이내)
+
+[double TF (TF = 0.5 + 0.5 · tf / 문서 내 최대 tf)]
+  - sklearn 경로: CountVectorizer(analyzer=identity, min_df=3) 빈도 행렬 → 0이 아닌 칸에 double 식 적용
+    → TfidfTransformer(smooth_idf=True, norm='l2'). sklearn TfidfVectorizer에는 double 옵션이 없기 때문
+  - 직접 구현 설정: tf_mode='double', smooth_idf=True, norm='l2', min_df=3
+  - TF-IDF 행렬 shape: 직접 구현 (3607, 11547) / sklearn (3607, 11547)
+  - 어휘 일치: True   최대 오차: 2.22e-16
   - 결과: PASS (허용 오차 1e-06 이내)
 
 [3] 학습-적용 분리: 무작위 80% 문서로 fit → 나머지 20% transform (시드 42) ──────────────
@@ -73,9 +81,9 @@
   - 어휘 일치: True   IDF 최대 오차: 0.00e+00
   - 최대 오차: 2.50e-16
   - 평균 오차: 4.81e-20
-  - 소요 시간: 직접 구현 0.04s / sklearn 0.04s
+  - 소요 시간: 직접 구현 0.05s / sklearn 0.05s
   - 결과: PASS (허용 오차 1e-06 이내)
 
 === 요약 ===
-7/7개 설정 PASS (허용 오차 1e-06)
+8/8개 설정 PASS (허용 오차 1e-06)
 제출 기준 설정: smooth_idf=True, sublinear_tf=False, norm='l2' (sklearn 기본값과 동일), min_df=3
