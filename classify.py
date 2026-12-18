@@ -131,6 +131,7 @@ def preprocessing_ablation(corpus, train_idx, test_idx, y_train, y_test, seed, l
         "기본 파이프라인 (정제+불용어+표기 통합)": lambda t: normalize_tokens(tokenize(clean_text(t))),
         "불용어 제거 안 함": lambda t: normalize_tokens(tokenize(clean_text(t)), remove_stopwords=False),
         "표기 통합(동의어) 안 함": lambda t: normalize_tokens(tokenize(clean_text(t)), synonyms=False),
+        "정제만 안 함 (공백 분할 + 불용어·길이 필터)": lambda t: normalize_tokens(raw_whitespace_tokenize(t)),
         "정제 없이 공백 분할만 (대소문자·구두점 유지)": raw_whitespace_tokenize,
     }
     log(f"{'설정':<40s} {'어휘 수':>8s} {'정확도':>8s} {'F1(macro)':>10s}")

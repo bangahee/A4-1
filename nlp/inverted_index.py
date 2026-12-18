@@ -13,6 +13,7 @@ nlp/inverted_index.py
     누적합니다 (term-at-a-time).
         score[d] += q_t · w(t, d)      for t in query, for (d, w) in postings[t]
     비용은 O(Σ_{t∈q} df(t)) 로, 쿼리 단어가 드물수록 훨씬 적습니다.
+    (search_vector 기준. search_vector_numpy는 길이 N 배열을 쓰므로 O(N + Σdf))
     대부분의 단어는 df가 N보다 훨씬 작으므로(Zipf 법칙) 실제 검색 엔진이 이
     구조를 씁니다. 단, 마지막 상위 k개 선택은 후보 문서 수 C에 대해 O(C).
 
@@ -63,7 +64,13 @@ class InvertedIndex:
         return [(float(vals[i]), int(cand[i])) for i in order], touched
 
     def search_vector_numpy(self, query_vec, vocab, topk=5):
-        """같은 알고리즘을 posting 단위 NumPy 연산으로 수행 (파이썬 내부 루프 제거)."""
+        """같은 알고리즘을 posting 단위 NumPy 연산으로 수행 (파이썬 내부 루프 제거).
+
+        주의: 점수 배열을 문서 수 N 크기로 만들고(np.zeros) 상위 k개도 N개 전체에서 고르므로
+        비용은 O(N + Σdf) 입니다. N에 비례하는 부분은 메모리 초기화·선택처럼 아주 가벼운 연산이라
+        이 데이터(N=3,607)에서는 dict 방식보다 빠르지만, N이 매우 크면 dict 방식(O(Σdf))처럼
+        후보 문서만 다루는 쪽이 유리합니다.
+        """
         acc = np.zeros(self.n_docs)
         touched = 0
         for j in np.flatnonzero(query_vec):
